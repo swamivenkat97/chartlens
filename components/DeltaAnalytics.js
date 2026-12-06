@@ -71,7 +71,7 @@ export default function DeltaAnalytics({ asset = "BTC", chartSymbol }) {
  const pain=snapshot?.maxPainRange;
  const painText=pain?(pain.low===pain.high?price(pain.low):`${price(pain.low)} – ${price(pain.high)}`):"Unavailable";
  return <section className={`panel ${styles.panel}`} aria-label="Delta options Analytics">
-   <div className="panel-head"><div><div className="eyebrow">Delta Exchange India · Options</div><h3 className={styles.title}>Analytics</h3></div><span className={`tag${stale?" demo":""}`}>{loading?"Loading…":stale?"Stale snapshot":snapshot?"15s refresh":"Unavailable"}</span></div>
+   <div className="panel-head"><div><h3 className={styles.title}>Analytics</h3></div><span className={`tag${stale?" demo":""}`}>{loading?"Loading…":stale?"Stale snapshot":snapshot?"15s refresh":"Unavailable"}</span></div>
    <div className={styles.content}>
      <div className={styles.controls}><div><strong>{asset === "XAUT" ? "XAUT Gold Options" : `${asset} Options`}</strong><div className={styles.note}>Chart: {chartSymbol || asset} · follows your selected symbol</div></div>
        <label>Expiry<select value={expiry==="nearest"?(snapshot?.expiry||"nearest"):expiry} onChange={e=>setExpiry(e.target.value)}><option value="nearest">Nearest available</option>{snapshot?.expiries.map(date=><option key={date} value={date}>{date}</option>)}<option value="all">All expiries (PCR only)</option></select></label>
@@ -93,7 +93,7 @@ export default function DeltaAnalytics({ asset = "BTC", chartSymbol }) {
        <p className={styles.note}>PCR above 1 means more put OI than call OI; below 1 means more call OI. It is not a standalone buy/sell signal. Max Pain is a calculated payout minimum, not a price target.</p>
      </>}
      {!snapshot&&loading&&<p className={styles.note}>Fetching the public Delta option chain…</p>}
-     <a className={styles.source} href="https://www.delta.exchange/app/options_analytics" target="_blank" rel="noopener noreferrer">View source on Delta Exchange</a>
+
    </div>
  </section>;
 }
