@@ -19,7 +19,7 @@ export default function Landing() {
   return (
     <main className="lp">
       <header className="lp-nav lp-in">
-        <Link href="/" className="brand" style={{ textDecoration: "none" }}><Logo /><h1>Webeltek Market Analyser</h1></Link>
+        <Link href="/" className="brand" style={{ textDecoration: "none" }}><Logo /><h1>Quenex capital</h1></Link>
         <nav className="lp-links">
           <a href="#tools">Tools</a>
           <Link className="btn primary" href="/app">Open the analyzer</Link>
@@ -30,7 +30,7 @@ export default function Landing() {
         <div className="lp-hero-copy">
           <p className="eyebrow">Crypto · Forex · Gold · NSE</p>
           <h2 className="lp-h1">See what the chart is actually doing.</h2>
-          <p className="lp-lede">Webeltek Market Analyser maps structure, order blocks, fair value gaps, liquidity sweeps and order flow on your chart, then an AI analyst explains it in plain English.</p>
+          <p className="lp-lede">Quenex capital maps structure, order blocks, fair value gaps, liquidity sweeps and order flow on your chart, then an AI analyst explains it in plain English.</p>
           <div className="lp-cta">
             <Link className="btn primary lp-big" href="/app">Open the analyzer</Link>
             
@@ -78,9 +78,9 @@ export default function Landing() {
       </section>
 
       <footer className="lp-foot lp-in">
-        <div className="brand"><Logo size={24} /><strong>Webeltek Market Analyser</strong></div>
-        <p className="disc"><strong>Educational use only.</strong> Webeltek Market Analyser explains market structure and risk to help you learn to read charts. It does not give investment advice or recommendations and is not registered with SEBI or any regulator. Trade plans are calculated mechanically from rules you choose. Order flow is estimated from candle data. Trading carries risk of loss; decisions are yours.</p>
-        <p className="lp-small">© {new Date().getFullYear()} Webeltek Market Analyser</p>
+        <div className="brand"><Logo size={24} /><strong>Quenex capital</strong></div>
+        <p className="disc"><strong>Educational use only.</strong> Quenex capital explains market structure and risk to help you learn to read charts. It does not give investment advice or recommendations and is not registered with SEBI or any regulator. Trade plans are calculated mechanically from rules you choose. Order flow is estimated from candle data. Trading carries risk of loss; decisions are yours.</p>
+        <p className="lp-small">© {new Date().getFullYear()} Quenex capital</p>
       </footer>
     </main>
   );
