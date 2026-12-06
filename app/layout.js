@@ -1,9 +1,9 @@
 import "./globals.css";
 
 export const metadata = {
-  title: { default: "Webeltek Market Analyser", template: "%s · Webeltek Market Analyser" },
+  title: { default: "Quenex capital", template: "%s · Quenex capital" },
   description: "AI chart analysis for crypto, forex, gold and NSE: smart money concepts, order flow, volume profile and plain-English reports.",
-  openGraph: { title: "Webeltek Market Analyser", description: "Read any chart with smart money concepts, order flow and an AI analyst.", type: "website" },
+  openGraph: { title: "Quenex capital", description: "Read any chart with smart money concepts, order flow and an AI analyst.", type: "website" },
 };
 
 export const viewport = {
