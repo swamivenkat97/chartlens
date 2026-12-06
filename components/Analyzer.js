@@ -209,7 +209,6 @@ export default function Analyzer() {
                     </div>
                   </div>}
                                                                                    
-                  <DeltaAnalyticsToggle chartSymbol={csv ? "" : symbol} />
                   {showCustomChart ? (ind ? (
                     <Chart data={data} ind={ind} vw={vw} ov={ov} pane={pane} plan={plan} fmt={fmt} fmtTime={fmtTime} picking={picking} onPick={onPick} />
                   ) : (
@@ -219,8 +218,9 @@ export default function Analyzer() {
                 </div>
                 <LiveScore setup={setup} source={src} />
                 <div className="cards">
+                  <DeltaAnalyticsToggle chartSymbol={csv ? "" : symbol} />
                   {cards.map((c, ix) => (
-                    <div key={c.h} className={`panel card${cards.length % 2 && ix === cards.length - 1 ? " wide" : ""}`}>
+                    <div key={c.h} className={`panel card${(cards.length + 1) % 2 && ix === cards.length - 1 ? " wide" : ""}`}>
                       <div className="card-top"><h3>{c.h}</h3><Pill tone={c.b}>{c.t}</Pill></div>
                       <dl className="kv">{c.kv.map(([k, v], i) => <FragmentKV key={i} k={k} v={v} />)}</dl>
                       <p className="note">{c.note}</p>

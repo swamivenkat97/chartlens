@@ -70,30 +70,33 @@ export default function DeltaAnalytics({ asset = "BTC", chartSymbol }) {
  const stale=Boolean(snapshot&&(error||clock-snapshot.fetchedAt>120000||snapshot.providerUpdatedAt&&clock-snapshot.providerUpdatedAt>120000));
  const pain=snapshot?.maxPainRange;
  const painText=pain?(pain.low===pain.high?price(pain.low):`${price(pain.low)} – ${price(pain.high)}`):"Unavailable";
- return <section className={`panel ${styles.panel}`} aria-label="Delta options Analytics">
-   <div className="panel-head"><div><h3 className={styles.title}>Analytics</h3></div><span className={`tag${stale?" demo":""}`}>{loading?"Loading…":stale?"Stale snapshot":snapshot?"15s refresh":"Unavailable"}</span></div>
-   <div className={styles.content}>
-     <div className={styles.controls}><div><strong>{asset === "XAUT" ? "XAUT Gold Options" : `${asset} Options`}</strong><div className={styles.note}>Chart: {chartSymbol || asset} · follows your selected symbol</div></div>
-       <label>Expiry<select value={expiry==="nearest"?(snapshot?.expiry||"nearest"):expiry} onChange={e=>setExpiry(e.target.value)}><option value="nearest">Nearest available</option>{snapshot?.expiries.map(date=><option key={date} value={date}>{date}</option>)}<option value="all">All expiries (PCR only)</option></select></label>
-       <button className="btn" type="button" disabled={loading} onClick={()=>setRefresh(value=>value+1)}>Refresh</button>
-     </div>
-     <p className={styles.note}>{asset === "XAUT" ? "Delta XAUT Gold Options Analytics · Tether Gold options are a proxy for spot XAUUSD. Their prices and positioning can differ from your XAUUSD candle feed." : `Delta ${asset} options positioning for the selected chart.`} Your chart candles and Auto trade calculations continue using their existing feed.</p>
-     {error&&<p className="err" role="alert">{error}{snapshot?" Last successful snapshot remains below; it is not current.":" No sample values are substituted."}</p>}
-     {snapshot&&<>
-       <div className={styles.metrics}>
-         <article><span>Total Calls</span><strong title={String(snapshot.totalCallsUSD)}>{money(snapshot.totalCallsUSD)}</strong><small>Call open interest · USD</small></article>
-         <article><span>Total Puts</span><strong title={String(snapshot.totalPutsUSD)}>{money(snapshot.totalPutsUSD)}</strong><small>Put open interest · USD</small></article>
-         <article><span>PCR</span><strong>{isNumber(snapshot.pcr)?snapshot.pcr.toFixed(3):"Unavailable"}</strong><small>Put OI ÷ Call OI</small></article>
-         <article><span>Max Pain</span><strong>{painText}</strong><small>{snapshot.maxPainReason||"Selected expiry · USD strike"}</small></article>
+ return <section className="panel card" aria-label="Options Analytics">
+   <div className="card-top"><h3>Analytics</h3><span className="tag">{loading ? "Loading…" : stale ? "Stale snapshot" : snapshot ? "15s refresh" : "Unavailable"}</span></div>
+   <dl className="kv">
+     <dt>Total Calls</dt><dd>{money(snapshot?.totalCallsUSD)}</dd>
+     <dt>Total Puts</dt><dd>{money(snapshot?.totalPutsUSD)}</dd>
+     <dt>PCR</dt><dd>{isNumber(snapshot?.pcr) ? snapshot.pcr.toFixed(3) : "Unavailable"}</dd>
+     <dt>Max Pain</dt><dd>{painText}</dd>
+     <dt>Expiry</dt><dd>{snapshot?.expiry || "—"}</dd>
+   </dl>
+   <p className="note">{asset === "XAUT" ? "XAUT gold options · proxy for spot XAUUSD." : asset + " options."} Calls and puts show USD open interest. PCR = Put OI ÷ Call OI.</p>
+   {error && <p className="err" role="alert">{error}{snapshot ? " Showing the last successful snapshot." : ""}</p>}
+   {snapshot?.maxPainReason && <p className="note">{snapshot.maxPainReason}</p>}
+   <details style={{marginTop:12,minWidth:0}}>
+     <summary className={styles.summary}>PCR graph & details</summary>
+     <div style={{display:"flex",flexDirection:"column",gap:12,minWidth:0}}>
+       <div className={styles.controls}>
+         <label>Expiry<select value={expiry==="nearest"?(snapshot?.expiry||"nearest"):expiry} onChange={e=>setExpiry(e.target.value)}><option value="nearest">Nearest available</option>{snapshot?.expiries.map(date=><option key={date} value={date}>{date}</option>)}<option value="all">All expiries (PCR only)</option></select></label>
+         <button className="btn" type="button" disabled={loading} onClick={()=>setRefresh(value=>value+1)}>Refresh</button>
        </div>
-       <p className={styles.note}>Fetched {new Date(snapshot.fetchedAt).toLocaleString()} · Provider update {snapshot.providerUpdatedAt?time(snapshot.providerUpdatedAt):"unavailable"} · {snapshot.optionCount} option contracts in chain</p>
-       {snapshot.incompleteOiCount>0&&<p className="hint">Some OI fields are missing. Incomplete totals and calculations are marked unavailable.</p>}
-       <PCRGraph points={points}/>
-       {!snapshot.incompleteOiCount&&<details><summary className={styles.summary}>View Call / Put OI graph and contract totals</summary><OIGraph snapshot={snapshot}/><p className={styles.note}>Outstanding call lots: {isNumber(snapshot.callContracts)?snapshot.callContracts.toLocaleString():"unavailable"} · Put lots: {isNumber(snapshot.putContracts)?snapshot.putContracts.toLocaleString():"unavailable"}</p></details>}
-       <p className={styles.note}>PCR above 1 means more put OI than call OI; below 1 means more call OI. It is not a standalone buy/sell signal. Max Pain is a calculated payout minimum, not a price target.</p>
-     </>}
-     {!snapshot&&loading&&<p className={styles.note}>Fetching the public Delta option chain…</p>}
-
-   </div>
+       {snapshot && <>
+         <PCRGraph points={points}/>
+         {!snapshot.incompleteOiCount && <OIGraph snapshot={snapshot}/>}
+         <p className="note">Fetched {new Date(snapshot.fetchedAt).toLocaleString()} · Provider update {snapshot.providerUpdatedAt?time(snapshot.providerUpdatedAt):"unavailable"} · {snapshot.optionCount} contracts.</p>
+         {snapshot.incompleteOiCount > 0 && <p className="note">Some OI fields are missing; affected calculations are unavailable.</p>}
+       </>}
+       <p className="note">Chart: {chartSymbol || asset}. PCR and Max Pain are positioning metrics, not guaranteed direction or price targets.</p>
+     </div>
+   </details>
  </section>;
 }
