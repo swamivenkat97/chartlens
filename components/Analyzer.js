@@ -71,8 +71,8 @@ export default function Analyzer() {
   const [symbol, setSymbol] = useState(MARKETS.crypto.symbols[0].s);
   const [tf, setTf] = useState("4H");
   const [csv, setCsv] = useState(null);
-  const [chartView, setChartView] = useState("Webeltek Market Analyser");
-  const showCustomChart = Boolean(csv) || chartView === "Webeltek Market Analyser";
+  const [chartView, setChartView] = useState("Quenex capital");
+  const showCustomChart = Boolean(csv) || chartView === "Quenex capital";
   const [ov, setOv] = useState({ smc: true, fvg: true, sweeps: true, fib: false, amd: false, vp: true, avwap: false, ema: false, levels: false });
   const [pane, setPane] = useState("rsi");
   const [anchor, setAnchor] = useState({ mode: "rangeLow", t: null });
@@ -139,7 +139,7 @@ export default function Analyzer() {
         <header className="top">
           <Link href="/" className="brand" style={{ textDecoration: "none" }}>
             <Logo />
-            <div><h1>Webeltek Market Analyser</h1><small>Crypto · Forex · Gold · NSE</small></div>
+            <div><h1>Quenex capital</h1><small>Crypto · Forex · Gold · NSE</small></div>
           </Link>
           <div className="modes" role="group" aria-label="Analysis mode">
             <button aria-pressed={mode === "ticker"} onClick={() => setMode("ticker")}>Ticker analysis</button>
@@ -180,10 +180,10 @@ export default function Analyzer() {
                   {(feed.note || feed.error) && <p className="rule" style={{ padding: "8px 14px 0", margin: 0 }}>{feed.error || feed.note}</p>}
                   <div style={{ padding: "12px 14px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
                     <div className="seg" role="group" aria-label="Chart provider">
-                      <button type="button" aria-pressed={showCustomChart} onClick={() => setChartView("Webeltek Market Analyser")}>Webeltek Market Analyser · custom overlays</button>
+                      <button type="button" aria-pressed={showCustomChart} onClick={() => setChartView("Quenex capital")}>Quenex capital · custom overlays</button>
                       <button type="button" aria-pressed={!showCustomChart} disabled={Boolean(csv)} onClick={() => setChartView("tradingview")}>TradingView</button>
                     </div>
-                    {csv && <span className="hint">CSV uploads use Webeltek Market Analyser.</span>}
+                    {csv && <span className="hint">CSV uploads use Quenex capital.</span>}
                   </div>
                   {showCustomChart && <div className="tools">
                     <div className="grp" role="group" aria-label="Chart overlays">
@@ -251,7 +251,7 @@ export default function Analyzer() {
         )}
 
         <footer className="disc">
-          <strong>Educational use only.</strong> Webeltek Market Analyser describes market structure, smart money concepts, order flow, liquidity and risk to help you learn to read charts.
+          <strong>Educational use only.</strong> Quenex capital describes market structure, smart money concepts, order flow, liquidity and risk to help you learn to read charts.
           It does not give investment advice or recommendations and is not registered with SEBI or any regulator. Trade plans are calculated mechanically from rules you choose; they are not signals to trade.
           Order flow is estimated from candle data. Demo series are synthetic. Markets carry risk; decisions are yours.
         </footer>
