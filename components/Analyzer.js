@@ -207,6 +207,7 @@ export default function Analyzer() {
                       <div className="seg">{[["rsi", "RSI"], ["flow", "Order flow"]].map(([k, l]) => <button key={k} aria-pressed={pane === k} onClick={() => setPane(k)}>{l}</button>)}</div>
                     </div>
                   </div>}
+                  <DeltaAnalyticsToggle chartSymbol={csv ? "" : symbol} />                                                                      
                   {showCustomChart ? (ind ? (
                     <Chart data={data} ind={ind} vw={vw} ov={ov} pane={pane} plan={plan} fmt={fmt} fmtTime={fmtTime} picking={picking} onPick={onPick} />
                   ) : (
