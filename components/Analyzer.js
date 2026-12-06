@@ -7,6 +7,7 @@ import { buildCards } from "@/lib/cards";
 import { buildContext } from "@/lib/context";
 import { makeFmt, makeFmtTime, pct } from "@/lib/format";
 import Chart from "./Chart";
+import DeltaAnalyticsToggle from "./DeltaAnalyticsToggle";
 import TradingViewChart from "./TradingViewChart";
 import LiveScore from "./LiveScore";
 import Report, { Pill, Spinner } from "./Report";
@@ -208,6 +209,7 @@ export default function Analyzer() {
                     </div>
                   </div>}
                                                                                    
+                  <DeltaAnalyticsToggle chartSymbol={csv ? "" : symbol} />
                   {showCustomChart ? (ind ? (
                     <Chart data={data} ind={ind} vw={vw} ov={ov} pane={pane} plan={plan} fmt={fmt} fmtTime={fmtTime} picking={picking} onPick={onPick} />
                   ) : (
@@ -311,7 +313,6 @@ function CsvDialog({ onClose, onLoad }) {
     </dialog>
   );
 }
-
 
 
 
