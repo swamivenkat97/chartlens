@@ -1,3 +1,4 @@
+import { drawSRPro } from "./support-resistance-pro";
 // Canvas renderer for the ChartLens chart. Colours come from the CSS tokens so it follows light/dark theme.
 export function drawChart(cv, o) {
   const { data: d, ind: I, ov, pane, hover, plan: P, vw: VW, fmt, fmtTime } = o;
@@ -13,7 +14,7 @@ export function drawChart(cv, o) {
   let lo=Math.min(...view.map(x=>x.l)), hi=Math.max(...view.map(x=>x.h));
   for(const arr of [I.e20,I.e50,I.e200]) for(let i=s0;i<d.length;i++) if(arr[i]!=null&&arr[i]>lo-(hi-lo)*.15&&arr[i]<hi+(hi-lo)*.15){lo=Math.min(lo,arr[i]);hi=Math.max(hi,arr[i])}
   if(P) for(const p of [P.E,P.SL,P.TP1,P.TP2]){lo=Math.min(lo,p);hi=Math.max(hi,p)}
-  const pad=(hi-lo)*.06; lo-=pad; hi+=pad;
+  const pad=Math.max((hi-lo)*.06,Math.abs(hi)*0.00001,0.000001); lo-=pad; hi+=pad;
   const y=p=>8+(1-(p-lo)/(hi-lo))*(mainH-16), x=i=>padL+(i-s0+.5)*bw;
   ctx.font="11px 'IBM Plex Mono', ui-monospace, monospace"; ctx.textBaseline="middle";
   // grid + price axis
@@ -27,6 +28,8 @@ export function drawChart(cv, o) {
   const box=(i0,i1,top,bot,fill,stroke,alpha)=>{if(top<lo&&bot<lo||top>hi&&bot>hi)return;const x0=Math.max(padL,x(Math.max(i0,s0))-bw/2),x1=i1==null?RIGHT:Math.min(RIGHT,x(i1)+bw/2),y0=clampY(y(top)),y1=clampY(y(bot));
     ctx.globalAlpha=alpha;ctx.fillStyle=fill;ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.globalAlpha=1;if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x0+.5,y0+.5,x1-x0-1,y1-y0-1)}return {x0,y0,x1,y1}};
   ctx.font="600 9.5px 'IBM Plex Mono', monospace";
+  const srGeometry = { x, y, left: padL, right: RIGHT, mainHeight: mainH, s0, end: d.length-1, fmt, axisWidth: padR };
+  drawSRPro(ctx, o.srLevels, { ...srGeometry, phase: "zones" });
   // AMD: session separators, accumulation box, manipulation extreme, distribution start
   if(ov.amd&&I.amd.length){
     const W3=tok("--warn");
@@ -112,8 +115,8 @@ export function drawChart(cv, o) {
     const zx=x(Math.max(s0,d.length-Math.min(24,Math.floor(N/4))))-bw/2, zw=padL+plotW-zx;
     ctx.globalAlpha=.85; ctx.fillStyle=upS; ctx.fillRect(zx,Math.min(y(P.E),y(P.TP2)),zw,Math.abs(y(P.TP2)-y(P.E)));
     ctx.fillStyle=dnS; ctx.fillRect(zx,Math.min(y(P.E),y(P.SL)),zw,Math.abs(y(P.SL)-y(P.E))); ctx.globalAlpha=1;
-    const lines=[[P.TP2,"TP2",C.up],[P.TP1,"TP1",C.up],[P.E,"ENTRY",C.fg],[P.SL,"SL",C.dn]];
-    if(Math.abs(P.tslNow-P.E)>1e-12) lines.push([P.tslNow,"TSL",W2]); else lines[2][1]="ENTRY · TSL";
+    const lines=[[P.TP2,"TP2",C.up],[P.TP1,"TP1",C.up],[P.E,P.long?"BUY ENTRY":"SELL ENTRY",C.fg],[P.SL,"SL",C.dn]];
+    if(Math.abs(P.tslNow-P.E)>1e-12) lines.push([P.tslNow,"TSL after TP1",W2]); else lines[2][1]=(P.long?"BUY ENTRY":"SELL ENTRY")+" · TSL";
     for(const [p,lab,col] of lines){const yy=Math.round(y(p))+.5;
       ctx.strokeStyle=col; ctx.lineWidth=lab==="ENTRY"?1.6:1.2; ctx.beginPath(); ctx.moveTo(zx,yy); ctx.lineTo(padL+plotW,yy); ctx.stroke();
       ctx.font="600 10px 'IBM Plex Mono', monospace"; ctx.textAlign="left"; ctx.fillStyle=col; ctx.fillText(lab,zx+4,yy-7);
@@ -140,7 +143,11 @@ export function drawChart(cv, o) {
     ctx.strokeStyle=C.acc; ctx.lineWidth=1.4; ctx.beginPath(); let st=false;
     for(let i=s0;i<d.length;i++){const v=I.r[i]; if(v==null)continue; st?ctx.lineTo(x(i),ry(v)):ctx.moveTo(x(i),ry(v)); st=true} ctx.stroke();
   }
+  drawSRPro(ctx, o.srLevels, { ...srGeometry, phase: "labels" });
   // crosshair
   if(hover>=s0){const i=hover, xx=Math.round(x(i))+.5; ctx.strokeStyle=C.mu; ctx.globalAlpha=.6; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(xx,0); ctx.lineTo(xx,H-16); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1}
   return {s0,padL,bw,N};
 }
+
+
+
