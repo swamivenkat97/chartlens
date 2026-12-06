@@ -8,6 +8,8 @@ import { buildContext } from "@/lib/context";
 import { makeFmt, makeFmtTime, pct } from "@/lib/format";
 import Chart from "./Chart";
 import DeltaAnalyticsToggle from "./DeltaAnalyticsToggle";
+import CardScenarios from "./CardScenarios";
+import { supportResistancePro } from "@/lib/card-levels";
 import TradingViewChart from "./TradingViewChart";
 import LiveScore from "./LiveScore";
 import Report, { Pill, Spinner } from "./Report";
@@ -111,6 +113,7 @@ export default function Analyzer() {
 
   const setup = useMemo(() => (ind ? setupScore(ind, fmt) : null), [ind, fmt]);
   const cards = useMemo(() => (ind ? buildCards(ind.m, { fmt, fmtTime }) : []), [ind, fmt, fmtTime]);
+  const scenarioLevels = useMemo(() => supportResistancePro(data), [data]);
   const context = useMemo(() => (ind ? buildContext({ data, ind, sym, market, tf, src, plan }) : null), [ind, data, sym, market, tf, src, plan]);
 
   // A new instrument or timeframe resets the report and a hand-typed entry.
@@ -223,7 +226,7 @@ export default function Analyzer() {
                     <div key={c.h} className={`panel card${(cards.length + 1) % 2 && ix === cards.length - 1 ? " wide" : ""}`}>
                       <div className="card-top"><h3>{c.h}</h3><Pill tone={c.b}>{c.t}</Pill></div>
                       <dl className="kv">{c.kv.map(([k, v], i) => <FragmentKV key={i} k={k} v={v} />)}</dl>
-                      <p className="note">{c.note}</p>
+                      <CardScenarios levels={scenarioLevels} fmt={fmt} timeframe={tf} />
                     </div>
                   ))}
                 </div>
