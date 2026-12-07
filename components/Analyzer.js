@@ -9,6 +9,7 @@ import { makeFmt, makeFmtTime, pct } from "@/lib/format";
 import Chart from "./Chart";
 import DeltaAnalyticsToggle from "./DeltaAnalyticsToggle";
 import CardCommentary from "./CardCommentary";
+import overviewStyles from "./OverviewLayout.module.css";
 import { supportResistancePro } from "@/lib/card-levels";
 import TradingViewChart from "./TradingViewChart";
 import LiveScore from "./LiveScore";
@@ -120,7 +121,9 @@ export default function Analyzer() {
       const profile = ind.m.vp;
       items.push({ h: "Volume & AVWAP", b: "flat", t: profile ? "Profile available" : "Unavailable", kv: profile ? [["Point of control", fmt(profile.poc)], ["Value area high / low", `${fmt(profile.vah)} / ${fmt(profile.val)}`], ["AVWAP", "Not selected / unavailable"]] : [["Volume data", "Unavailable"]] });
     }
-    return items;
+    const order = ["Structure", "Smart money concepts", "Liquidity", "FVG & Fibonacci", "Momentum", "Order flow", "Volume & AVWAP", "AMD · Power of 3", "Risk"];
+    const rank = title => { const index = order.indexOf(title); return index < 0 ? order.length : index; };
+    return items.sort((a, b) => rank(a.h) - rank(b.h));
   }, [ind, fmt, fmtTime]);
   const scenarioLevels = useMemo(() => supportResistancePro(data), [data]);
   const context = useMemo(() => (ind ? buildContext({ data, ind, sym, market, tf, src, plan }) : null), [ind, data, sym, market, tf, src, plan]);
@@ -229,7 +232,7 @@ export default function Analyzer() {
                   {showCustomChart && ind && <Legend ov={ov} ind={ind} pane={pane} hasVW={!!vw} />}
                 </div>
                 <LiveScore setup={setup} source={src} />
-                <div className="cards">
+                <div className={`cards ${overviewStyles.cardGrid}`}>
                   <DeltaAnalyticsToggle chartSymbol={csv ? "" : symbol} />
                   {cards.map((c, ix) => (
                     <div key={c.h} className={`panel card${(cards.length + 1) % 2 && ix === cards.length - 1 ? " wide" : ""}`}>
