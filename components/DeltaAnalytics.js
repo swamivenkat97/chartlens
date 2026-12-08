@@ -55,7 +55,7 @@ export default function DeltaAnalytics({ asset = "BTC", chartSymbol }) {
    let alive=true,timer,controller;
    setSnapshot(null);setPoints([]);setError("");setLoading(true);
    async function load(){
-     if(document.hidden){timer=setTimeout(load,15000);return;}
+     if(document.hidden){timer=setTimeout(load,60000);return;}
      controller=new AbortController();
      try{
        const response=await fetch(`/api/options-analytics?${new URLSearchParams({asset,expiry})}`,{cache:"no-store",signal:controller.signal});
@@ -63,7 +63,7 @@ export default function DeltaAnalytics({ asset = "BTC", chartSymbol }) {
        if(result.asset!==asset||!Array.isArray(result.expiries)||!isNumber(result.fetchedAt))throw new Error("Invalid options snapshot.");
        if(alive){setSnapshot(result);setPoints(historyFor(result));setError("");setClock(Date.now());}
      }catch(e){if(alive&&e.name!=="AbortError")setError(e.message||"Cannot reach Delta options data.");}
-     finally{if(alive){setLoading(false);timer=setTimeout(load,15000);}}
+     finally{if(alive){setLoading(false);timer=setTimeout(load,60000);}}
    }
    load();return()=>{alive=false;clearTimeout(timer);controller?.abort();};
  },[asset,expiry,refresh]);
@@ -71,7 +71,7 @@ export default function DeltaAnalytics({ asset = "BTC", chartSymbol }) {
  const pain=snapshot?.maxPainRange;
  const painText=pain?(pain.low===pain.high?price(pain.low):`${price(pain.low)} – ${price(pain.high)}`):"Unavailable";
  return <section className="panel card" aria-label="Options Analytics">
-   <div className="card-top"><h3>Analytics</h3><span className="tag">{loading ? "Loading…" : stale ? "Stale snapshot" : snapshot ? "15s refresh" : "Unavailable"}</span></div>
+   <div className="card-top"><h3>Analytics</h3><span className="tag">{loading ? "Loading…" : stale ? "Stale snapshot" : snapshot ? "60s refresh" : "Unavailable"}</span></div>
    <dl className="kv">
      <dt>Total Calls</dt><dd>{money(snapshot?.totalCallsUSD)}</dd>
      <dt>Total Puts</dt><dd>{money(snapshot?.totalPutsUSD)}</dd>
