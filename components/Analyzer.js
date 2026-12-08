@@ -15,6 +15,7 @@ import TradingViewChart from "./TradingViewChart";
 import LiveScore from "./LiveScore";
 import Report, { Pill, Spinner } from "./Report";
 import TradePlan from "./TradePlan";
+import TradeEntryPlaybook from "./TradeEntryPlaybook";
 import ScreenshotPanel from "./ScreenshotPanel";
 import Logo from "./Logo";
 
@@ -245,6 +246,7 @@ export default function Analyzer() {
               </div>
 
               <div className="col">
+                <TradeEntryPlaybook market={market} symbol={symbol} disabled={Boolean(csv)} planOpts={planOpts} fmt={fmt} />
                 <TradePlan opts={planOpts} setOpts={setPlanOpts} plan={plan} fmt={fmt} dec={sym.d} />
                 <div className="panel">
                   <div className="panel-head">
