@@ -11,9 +11,9 @@ function Playbook({market,symbol,disabled,planOpts,fmt}) {
   useEffect(()=>{const t=setInterval(()=>setClock(Date.now()),15000);return()=>clearInterval(t);},[]);
   useEffect(()=>{
     if(disabled)return;
-    let active=true,timer,controller;
+    let active=true,timer,controller,delay=300000;
     async function load(){
-      if(document.hidden){timer=setTimeout(load,60000);return;}
+      if(document.hidden){timer=setTimeout(load,delay);return;}
       controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),25000),cutoff=Date.now();setBusy(true);
       try{
         const values=await Promise.all(Object.keys(PLAYBOOK_FRAMES).map(async tf=>{
@@ -24,20 +24,22 @@ function Playbook({market,symbol,disabled,planOpts,fmt}) {
           // a "confirmed" candle merely because the local clock advanced.
           return {tf,source:body.source,rows:body.candles.filter(b=>b.t+PLAYBOOK_FRAMES[tf]<=cutoff)};
         }));
+        delay=values.some(v=>v.source==="twelvedata")?300000:60000;
         const sources=new Set(values.map(v=>v.source));if(sources.size!==1)throw new Error("The four timeframes must use the same market-data source.");
         if(active){setFeed({source:values[0].source,frames:Object.fromEntries(values.map(v=>[v.tf,v.rows])),receivedAt:Date.now()});setError("");setClock(Date.now());}
       }catch(e){if(active){setFeed(null);setError(e.name==="AbortError"?"Market-feed request timed out. No trade until a successful refresh.":e.message||"Cannot load playbook candles.");}}
-      finally{clearTimeout(timeout);if(active){setBusy(false);timer=setTimeout(load,60000);}}
+      finally{clearTimeout(timeout);if(active){setBusy(false);timer=setTimeout(load,delay);}}
     }
     load();return()=>{active=false;clearTimeout(timer);controller?.abort();};
   },[market,symbol,disabled,refresh]);
+  const refreshMs=feed?.source==="twelvedata"?300000:60000;
   const report=useMemo(()=>{
     if(disabled)return playbookWait("CSV analysis does not supply the four real timeframes. Select a live instrument.");
     if(error)return playbookWait(error);
     if(!feed)return playbookWait("Loading H4, H1, M15 and M5 candles.");
-    if(clock-feed.receivedAt>120000)return playbookWait("Feed refresh is overdue; previous setup is withheld.");
+    if(clock-feed.receivedAt>refreshMs+120000)return playbookWait("Feed refresh is overdue; previous setup is withheld.");
     return buildTradePlaybook(feed.frames,{source:feed.source,now:clock,riskPct:Number(planOpts?.riskPct??1),capital:Number(planOpts?.capital??0)});
-  },[feed,error,disabled,clock,planOpts?.riskPct,planOpts?.capital]);
+  },[feed,error,disabled,clock,refreshMs,planOpts?.riskPct,planOpts?.capital]);
   const price=n=>typeof n==="number"&&Number.isFinite(n)?fmt?fmt(n):n.toLocaleString("en-US",{maximumFractionDigits:5}):"Unavailable";
   const value=row=>row.value==null?"Unavailable":typeof row.value!=="number"?row.value:row.label.includes("Reward / risk")?`${row.value.toFixed(2)} : 1`:row.label.includes("(%)")?`${row.value.toFixed(2)}%`:row.label.includes("account units")?row.value.toLocaleString("en-US",{maximumFractionDigits:2}):price(row.value);
   const approved=!busy&&["BUY SETUP","SELL SETUP"].includes(report.verdict);
@@ -56,7 +58,7 @@ function Playbook({market,symbol,disabled,planOpts,fmt}) {
         {i===1&&<details><summary>All identified zones</summary>{report.zones?.length?<dl className={styles.checks}>{report.zones.slice(0,14).map((z,j)=><div key={j}><dt>{z.tf} · {z.type}</dt><dd>{price(z.price)}</dd></div>)}</dl>:<p className={styles.note}>No confirmed zones.</p>}</details>}
       </section>)}
       {!busy&&report.preview&&<div className={styles.preview}><strong>{approved?"Confirmed-rule reference levels":"Unconfirmed level preview"}</strong><dl className={styles.checks}><div><dt>Entry · last M5 close</dt><dd>{price(report.preview.entry)}</dd></div><div><dt>SL · swing + 0.1 ATR buffer</dt><dd>{price(report.preview.stop)}</dd></div><div><dt>TP · next opposing level</dt><dd>{price(report.preview.target)}</dd></div><div><dt>Target source</dt><dd>{report.preview.targetLabel||"Unavailable"}</dd></div></dl></div>}
-      <details><summary>Guide rules & important points</summary><p className={styles.note}>This checklist uses fixed rules from your reference image. It refreshes once a minute while visible, using completed candles. The key-zone check needs a nearby H1/M15 zone or a swept zone; previous UTC-day levels are displayed only when the full day is present. A rejection wick must be at least as large as the body. The M5 entry trigger must follow the M15 confirming close within 30 minutes.</p><p className={styles.note}>Risk defaults: at least 1:2 reward/risk before costs, risk percentage above zero and at most 2%, and M5 range no greater than 2.5 × ATR. Passing these price-based checks produces WATCH while broker costs remain unverified. Budget uses Trade Plan's capital and risk %. Position size cannot be calculated without the broker's contract specifications.</p><p className={styles.note}>Reference entry is a candle close, not an executable quote. Spread, slippage and commissions are not modelled by this card. This card does not change your existing Trade Plan direction or execute orders or stops.</p></details>
+      <details><summary>Guide rules & important points</summary><p className={styles.note}>This checklist uses fixed rules from your reference image. It refreshes every five minutes for Twelve Data and every minute for other feeds while visible, using completed candles. The key-zone check needs a nearby H1/M15 zone or a swept zone; previous UTC-day levels are displayed only when the full day is present. A rejection wick must be at least as large as the body. The M5 entry trigger must follow the M15 confirming close within 30 minutes.</p><p className={styles.note}>Risk defaults: at least 1:2 reward/risk before costs, risk percentage above zero and at most 2%, and M5 range no greater than 2.5 × ATR. Passing these price-based checks produces WATCH while broker costs remain unverified. Budget uses Trade Plan's capital and risk %. Position size cannot be calculated without the broker's contract specifications.</p><p className={styles.note}>Reference entry is a candle close, not an executable quote. Spread, slippage and commissions are not modelled by this card. This card does not change your existing Trade Plan direction or execute orders or stops.</p></details>
     </div>
   </section>;
 }

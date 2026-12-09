@@ -64,7 +64,7 @@ function useCandles(market, symbol, tf, csv, enabled = true) {
     load().then((j) => {
       if (!alive || !j) return;
       if (j.stream) connect(j.stream);
-      else if (j.poll) poll = setInterval(load, j.poll * 1000);
+      else if (j.poll) poll = setInterval(load, j.source === "twelvedata" ? 300000 : j.poll * 1000);
     });
     return () => { alive = false; clearInterval(poll); clearInterval(flush); clearTimeout(retry); if (ws) { ws.onclose = null; ws.close(); } };
   }, [market, symbol, tf, csv, enabled]);
@@ -149,7 +149,7 @@ export default function Analyzer() {
 
   const m = ind?.m;
   const last = data.at(-1);
-  const srcTag = src === "binance" ? "Live · Binance" : src === "twelvedata" ? "Live · Twelve Data (1 min refresh)" : src === "csv" ? `Your data · ${data.length} bars` : src === "demo" ? "Demo data" : src === "loading" ? "Loading…" : "Offline";
+  const srcTag = src === "binance" ? "Live · Binance" : src === "twelvedata" ? "Live · Twelve Data (5 min refresh)" : src === "csv" ? `Your data · ${data.length} bars` : src === "demo" ? "Demo data" : src === "loading" ? "Loading…" : "Offline";
 
   return (
     <div className="app-shell">
