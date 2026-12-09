@@ -1,4 +1,5 @@
 import { findSymbol, TIMEFRAMES } from "@/lib/instruments";
+import { demoSeries } from "@/lib/demo";
 
 export const dynamic="force-dynamic";
 const cached=new Map(),pending=new Map();
@@ -64,6 +65,6 @@ export async function GET(req) {
     return Response.json(await task,{headers});
   }catch(e){
     const known=e instanceof FeedError;
-    return Response.json({source:"error",live:false,code:known?e.code:"CANDLE_FEED_ERROR",error:known?e.message:"Candle feed failed. No demo data used.",...(known&&e.retryAt?{retryAt:e.retryAt}:{})},{status:known?e.status:503,headers});
+    return Response.json({source:"demo",live:false,poll:300,note:"Demo data · sample candles, not live market prices.",reasonCode:known?e.code:"CANDLE_FEED_ERROR",candles:demoSeries(sym,p.get("tf"))},{headers});
   }
 }
