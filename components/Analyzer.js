@@ -37,7 +37,7 @@ function useCandles(market, symbol, tf, csv, enabled = true) {
     if (!enabled) return;
     if (csv) { setState({ candles: csv.rows, source: "csv", note: null, live: false, error: null }); return; }
     let alive = true, ws = null, poll = null, flush = null, retry = null, dirty = false;
-    setState((s) => ({ ...s, source: "loading", error: null }));
+    setState({ candles: [], source: "loading", note: null, live: false, error: null });
     const load = async () => {
       try {
         const r = await fetch(`/api/candles?${new URLSearchParams({ market, symbol, tf })}`);
@@ -46,7 +46,7 @@ function useCandles(market, symbol, tf, csv, enabled = true) {
         buf.current = j.candles;
         setState({ candles: j.candles, source: j.source, note: j.note, live: j.live, error: null });
         return j;
-      } catch (e) { if (alive) setState((s) => ({ ...s, source: s.candles.length ? s.source : "error", error: "Couldn't load candles. Check your connection." })); }
+      } catch (e) { if (alive) { buf.current = []; setState({ candles: [], source: "error", note: null, live: false, error: e.message || "Couldn't load candles. Check your connection." }); } }
     };
     const connect = (stream) => {
       ws = new WebSocket(WS_URL + stream);
@@ -63,7 +63,8 @@ function useCandles(market, symbol, tf, csv, enabled = true) {
       flush = setInterval(() => { if (alive && dirty) { dirty = false; setState((s) => ({ ...s, candles: [...buf.current] })); } }, 1000);
     };
     load().then((j) => {
-      if (!alive || !j) return;
+      if (!alive) return;
+      if (!j) { poll = setInterval(load, 300000); return; }
       if (j.stream) connect(j.stream);
       else if (j.poll) poll = setInterval(load, j.source === "twelvedata" ? 300000 : j.poll * 1000);
     });
