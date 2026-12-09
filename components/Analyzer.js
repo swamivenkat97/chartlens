@@ -1,4 +1,5 @@
 "use client";
+import LiquidationZones from "./LiquidationZones";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { MARKETS, TIMEFRAMES } from "@/lib/instruments";
@@ -236,6 +237,7 @@ export default function Analyzer() {
                 <LiveScore setup={setup} source={src} />
                 <div className={`cards ${overviewStyles.cardGrid}`}>
                   <DeltaAnalyticsToggle chartSymbol={csv ? "" : symbol} />
+                  <LiquidationZones chartSymbol={symbol} disabled={Boolean(csv)} />
                   <PriceActionCard data={data} timeframe={tf} fmt={fmt} source={src} />
                   {cards.map((c, ix) => (
                     <div key={c.h} className={`panel card${(cards.length + 1) % 2 && ix === cards.length - 1 ? " wide" : ""}`}>
