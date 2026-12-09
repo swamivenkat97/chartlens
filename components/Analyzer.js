@@ -80,7 +80,7 @@ export default function Analyzer() {
   const [tf, setTf] = useState("4H");
   const [csv, setCsv] = useState(null);
   const [chartView, setChartView] = useState("Quenex capital");
-  const showCustomChart = Boolean(csv) || chartView === "Quenex capital";
+  const requestedCustomChart = Boolean(csv) || chartView === "Quenex capital";
   const [ov, setOv] = useState({ smc: true, fvg: true, sweeps: true, fib: false, amd: false, vp: true, avwap: false, ema: false, levels: false });
   const [pane, setPane] = useState("rsi");
   const [anchor, setAnchor] = useState({ mode: "rangeLow", t: null });
@@ -93,6 +93,8 @@ export default function Analyzer() {
   const feed = useCandles(market, symbol, tf, csv, mode === "ticker");
   const data = feed.candles;
   const src = feed.source;
+  const chartOnlyFallback = src === "error" && !csv;
+  const showCustomChart = requestedCustomChart && !chartOnlyFallback;
 
   const fmt = useMemo(() => makeFmt(sym.d), [sym.d]);
   const fmtTime = useMemo(() => makeFmtTime(data, tf, src), [data, tf, src]);
@@ -151,7 +153,7 @@ export default function Analyzer() {
 
   const m = ind?.m;
   const last = data.at(-1);
-  const srcTag = src === "binance" ? "Live · Binance" : src === "twelvedata" ? "Live · Twelve Data (5 min refresh)" : src === "csv" ? `Your data · ${data.length} bars` : src === "demo" ? "Demo data" : src === "loading" ? "Loading…" : "Offline";
+  const srcTag = src === "binance" ? "Live · Binance" : src === "twelvedata" ? "Live · Twelve Data (5 min refresh)" : src === "csv" ? `Your data · ${data.length} bars` : src === "demo" ? "Demo data" : src === "loading" ? "Loading…" : chartOnlyFallback ? "TradingView chart" : "Offline";
 
   return (
     <div className="app-shell">
@@ -186,7 +188,7 @@ export default function Analyzer() {
               <button className="btn" onClick={() => setCsvOpen(true)}>Load your OHLC data</button>
             </div>
 
-            <div className="grid">
+            <div className="grid" style={chartOnlyFallback ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>
               <div className="col">
                 <div className="panel">
                   <div className="panel-head">
@@ -197,7 +199,7 @@ export default function Analyzer() {
                     </div>
                     <span className={`tag${src === "demo" ? " demo" : ""}`}>{srcTag}</span>
                   </div>
-                  {(feed.note || feed.error) && <p className="rule" style={{ padding: "8px 14px 0", margin: 0 }}>{feed.error || feed.note}</p>}
+                  {!chartOnlyFallback && (feed.note || feed.error) && <p className="rule" style={{ padding: "8px 14px 0", margin: 0 }}>{feed.error || feed.note}</p>}
                   <div style={{ padding: "12px 14px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
                     <div className="seg" role="group" aria-label="Chart provider">
                       <button type="button" aria-pressed={showCustomChart} onClick={() => setChartView("Quenex capital")}>Quenex capital · custom overlays</button>
@@ -235,6 +237,7 @@ export default function Analyzer() {
                   )) : <TradingViewChart market={market} symbol={symbol} timeframe={tf} />}
                   {showCustomChart && ind && <Legend ov={ov} ind={ind} pane={pane} hasVW={!!vw} />}
                 </div>
+                {!chartOnlyFallback && <>
                 <LiveScore setup={setup} source={src} />
                 <div className={`cards ${overviewStyles.cardGrid}`}>
                   <DeltaAnalyticsToggle chartSymbol={csv ? "" : symbol} />
@@ -248,9 +251,10 @@ export default function Analyzer() {
                     </div>
                   ))}
                 </div>
+                </>}
               </div>
 
-              <div className="col">
+              {!chartOnlyFallback && <div className="col">
                 <TradeEntryPlaybook market={market} symbol={symbol} disabled={Boolean(csv)} planOpts={planOpts} fmt={fmt} />
                 <TradePlan opts={planOpts} setOpts={setPlanOpts} plan={plan} fmt={fmt} dec={sym.d} />
                 <div className="panel">
@@ -270,7 +274,7 @@ export default function Analyzer() {
                     {ai.error && <p className="err">{ai.error}</p>}
                   </div>
                 </div>
-              </div>
+              </div>}
             </div>
           </>
         )}
