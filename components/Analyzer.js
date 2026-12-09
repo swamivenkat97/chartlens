@@ -18,6 +18,7 @@ import TradePlan from "./TradePlan";
 import TradeEntryPlaybook from "./TradeEntryPlaybook";
 import ScreenshotPanel from "./ScreenshotPanel";
 import Logo from "./Logo";
+import PriceActionCard from "./PriceActionCard";
 
 const OVERLAYS = [
   ["smc", "SMC", "--ob"], ["fvg", "FVG", "--up"], ["sweeps", "Sweeps", "--down"], ["fib", "Fibonacci", "--fib"], ["amd", "AMD", "--warn"],
@@ -235,6 +236,7 @@ export default function Analyzer() {
                 <LiveScore setup={setup} source={src} />
                 <div className={`cards ${overviewStyles.cardGrid}`}>
                   <DeltaAnalyticsToggle chartSymbol={csv ? "" : symbol} />
+                  <PriceActionCard data={data} timeframe={tf} fmt={fmt} source={src} />
                   {cards.map((c, ix) => (
                     <div key={c.h} className={`panel card${(cards.length + 1) % 2 && ix === cards.length - 1 ? " wide" : ""}`}>
                       <div className="card-top"><h3>{c.h}</h3><Pill tone={c.b}>{c.t}</Pill></div>
